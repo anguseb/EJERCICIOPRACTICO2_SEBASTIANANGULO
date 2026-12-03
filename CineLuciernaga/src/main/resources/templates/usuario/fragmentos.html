@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <body>
+        <!-- 1. Botón y ventana modal para agregar usuario -->
+        <section th:fragment="agregar">
+            <div class="container mt-4">
+                <button type="button" class="btn btn-dorado" data-bs-toggle="modal" data-bs-target="#agregarModal">
+                    <i class="fa-solid fa-user-plus"></i> [[#{usuario.agregar}]]</button>
+            </div>
+            <div class="modal fade" id="agregarModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-cine">
+                            <h5 class="modal-title"><i class="fa-solid fa-user-plus"></i> [[#{usuario.agregar}]]</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form th:action="@{/admin/usuario/guardar}" th:object="${usuario}" method="post" class="was-validated">
+                            <div class="modal-body">
+                                <div th:replace="~{usuario/fragmentos :: campos(true)}"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">[[#{accion.cerrar}]]</button>
+                                <button type="submit" class="btn btn-cine"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Campos del formulario. nuevo=true: la contraseña es obligatoria -->
+        <div th:fragment="campos(nuevo)">
+            <div class="mb-3">
+                <label class="form-label">[[#{campo.nombre}]]</label>
+                <input type="text" class="form-control" th:field="*{nombre}" required="required" maxlength="150"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">[[#{campo.email}]]</label>
+                <input type="email" class="form-control" th:field="*{email}" required="required" maxlength="200"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">[[#{campo.password}]]</label>
+                <input type="password" class="form-control" name="password" minlength="6" th:required="${nuevo}"/>
+                <div class="form-text" th:unless="${nuevo}">[[#{usuario.claveOpcional}]]</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">[[#{campo.rol}]]</label>
+                <select class="form-select" name="rol.id" required="required">
+                    <option th:each="r : ${roles}" th:value="${r.id}"
+                            th:selected="${usuario.rol != null ? usuario.rol.id == r.id : r.nombre == 'USUARIO'}">[[${r.nombre}]]</option>
+                </select>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" th:field="*{activo}"/>
+                <label class="form-check-label" th:for="${#ids.prev('activo')}">[[#{campo.activo}]]</label>
+            </div>
+        </div>
+
+        <!-- 3. Listado -->
+        <section th:fragment="listado">
+            <div class="container my-4">
+                <div class="row g-4">
+                    <div class="col-lg-9">
+                        <div class="card">
+                            <div class="card-body table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr><th>#</th><th>[[#{campo.nombre}]]</th><th>[[#{campo.email}]]</th>
+                                            <th>[[#{campo.rol}]]</th><th>[[#{campo.estado}]]</th><th></th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="u : ${usuarios}">
+                                            <td>[[${u.id}]]</td>
+                                            <td>[[${u.nombre}]]</td>
+                                            <td>[[${u.email}]]</td>
+                                            <td><span class="badge text-bg-warning">[[${u.rol.nombre}]]</span></td>
+                                            <td><span th:replace="~{general/fragmentos :: activo(${u.activo})}"></span></td>
+                                            <td class="text-end text-nowrap">
+                                                <a th:href="@{/admin/usuario/modificar/{id}(id=${u.id})}" class="btn btn-sm btn-outline-light">
+                                                    <i class="fa-solid fa-pen"></i> [[#{accion.consultarEditar}]]</a>
+                                                <form th:if="${u.activo}" th:action="@{/admin/usuario/desactivar}" method="post" class="d-inline"
+                                                      th:data-confirmar="#{accion.confirmarDesactivar}" onsubmit="return confirm(this.dataset.confirmar);">
+                                                    <input type="hidden" name="id" th:value="${u.id}"/>
+                                                    <button type="submit" class="btn btn-sm btn-cine"><i class="fa-solid fa-power-off"></i> [[#{accion.desactivar}]]</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="card tarjeta-numero p-3 text-center">
+                            <h6>[[#{lista.total}]]</h6>
+                            <h2 class="text-dorado"><i class="fa-solid fa-users"></i> [[${totalUsuarios}]]</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Consultar / editar -->
+        <section th:fragment="editar">
+            <div class="container my-4">
+                <div class="row justify-content-center">
+                    <div class="col-md-7">
+                        <form th:action="@{/admin/usuario/guardar}" th:object="${usuario}" method="post" class="card was-validated">
+                            <input type="hidden" th:field="*{id}"/>
+                            <div class="card-body">
+                                <div th:replace="~{usuario/fragmentos :: campos(false)}"></div>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between">
+                                <a th:href="@{/admin/usuario/listado}" class="btn btn-outline-light"><i class="fa-solid fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                                <button type="submit" class="btn btn-cine"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h4 class="text-dorado mb-0"><i class="fa-solid fa-ticket"></i> [[#{reserva.detalle}]] #[[${reserva.id}]]</h4>
+                            <span th:replace="~{general/fragmentos :: estado(${reserva})}"></span>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-5">[[#{campo.pelicula}]]</dt><dd class="col-7">[[${reserva.funcion.pelicula.titulo}]]</dd>
+                                <dt class="col-5">[[#{campo.fechaHora}]]</dt><dd class="col-7">[[${#temporals.format(reserva.funcion.fechaHora, 'dd/MM/yyyy HH:mm')}]]</dd>
+                                <dt class="col-5">[[#{campo.sala}]]</dt><dd class="col-7">[[${reserva.funcion.sala}]]</dd>
+                                <dt class="col-5">[[#{campo.cantidad}]]</dt><dd class="col-7">[[${reserva.cantidad}]]</dd>
+                                <dt class="col-5">[[#{campo.precio}]]</dt><dd class="col-7" th:text="'₡' + ${#numbers.formatDecimal(reserva.funcion.precio, 1, 'COMMA', 2, 'POINT')}"></dd>
+                                <dt class="col-5">[[#{campo.total}]]</dt><dd class="col-7" th:text="'₡' + ${#numbers.formatDecimal(reserva.total, 1, 'COMMA', 2, 'POINT')}"></dd>
+                                <dt class="col-5">[[#{reserva.fechaCreacion}]]</dt><dd class="col-7">[[${#temporals.format(reserva.fechaCreacion, 'dd/MM/yyyy HH:mm')}]]</dd>
+                            </dl>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between">
+                            <a th:href="@{/reserva/listado}" class="btn btn-outline-light"><i class="fa-solid fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                            <form th:if="${reserva.cancelable}" th:action="@{/reserva/cancelar}" method="post"
+                                  th:data-confirmar="#{reserva.confirmarCancelar}" onsubmit="return confirm(this.dataset.confirmar);">
+                                <input type="hidden" name="id" th:value="${reserva.id}"/>
+                                <button type="submit" class="btn btn-cine"><i class="fa-solid fa-xmark"></i> [[#{accion.cancelar}]]</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

@@ -1,0 +1,85 @@
+/* Paleta de cine: negro de sala, rojo terciopelo y dorado de marquesina */
+:root {
+    --cine-negro: #0e0d12;
+    --cine-gris: #1b1a22;
+    --cine-gris-claro: #2a2833;
+    --cine-rojo: #b3122e;
+    --cine-rojo-oscuro: #5e0a19;
+    --cine-dorado: #e3b448;
+    --cine-crema: #f4ecd8;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--cine-negro);
+    color: var(--cine-crema);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1; }
+
+h1, h2, h3, h4, h5 { font-weight: 600; }
+
+.text-dorado { color: var(--cine-dorado) !important; }
+
+/* Menú */
+.navbar-cine {
+    background: linear-gradient(180deg, #000 0%, var(--cine-rojo-oscuro) 100%);
+    border-bottom: 3px solid var(--cine-dorado);
+}
+.navbar-cine .navbar-brand { color: var(--cine-dorado); font-weight: 700; letter-spacing: .5px; }
+.navbar-cine .nav-link { color: var(--cine-crema); }
+.navbar-cine .nav-link:hover { color: var(--cine-dorado); }
+
+/* Encabezado de cada página (como una marquesina) */
+.marquesina {
+    background: linear-gradient(90deg, var(--cine-rojo-oscuro), var(--cine-rojo), var(--cine-rojo-oscuro));
+    border-bottom: 1px solid rgba(227, 180, 72, .4);
+}
+
+/* Botones */
+.btn-cine {
+    background-color: var(--cine-rojo);
+    border-color: var(--cine-rojo);
+    color: #fff;
+}
+.btn-cine:hover { background-color: #8e0e24; border-color: #8e0e24; color: #fff; }
+.btn-dorado {
+    background-color: var(--cine-dorado);
+    border-color: var(--cine-dorado);
+    color: #1a1407;
+    font-weight: 500;
+}
+.btn-dorado:hover { background-color: #c99a32; border-color: #c99a32; color: #1a1407; }
+
+/* Tarjetas */
+.card {
+    background-color: var(--cine-gris);
+    border: 1px solid rgba(227, 180, 72, .2);
+}
+.card-header { background-color: var(--cine-gris-claro); }
+.card-funcion { transition: transform .2s ease, box-shadow .2s ease; }
+.card-funcion:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(179, 18, 46, .35);
+}
+.tarjeta-numero { border-left: 4px solid var(--cine-dorado); }
+
+/* Tráiler */
+.trailer {
+    border: 3px solid var(--cine-dorado);
+    border-radius: .5rem;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(227, 180, 72, .25);
+}
+
+/* Pie de página */
+.footer-cine {
+    background-color: #000;
+    border-top: 3px solid var(--cine-rojo);
+    color: var(--cine-dorado);
+}
+
+.modal-header.bg-cine { background-color: var(--cine-rojo); color: #fff; }

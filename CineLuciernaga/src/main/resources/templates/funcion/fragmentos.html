@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <body>
+        <!-- 1. Botón y ventana modal para agregar función -->
+        <section th:fragment="agregar">
+            <div class="container mt-4">
+                <button type="button" class="btn btn-dorado" data-bs-toggle="modal" data-bs-target="#agregarModal">
+                    <i class="fa-solid fa-plus"></i> [[#{funcion.agregar}]]</button>
+            </div>
+            <div class="modal fade" id="agregarModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-cine">
+                            <h5 class="modal-title"><i class="fa-solid fa-calendar-plus"></i> [[#{funcion.agregar}]]</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form th:action="@{/admin/funcion/guardar}" th:object="${funcion}" method="post" class="was-validated">
+                            <div class="modal-body">
+                                <div th:replace="~{funcion/fragmentos :: campos}"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">[[#{accion.cerrar}]]</button>
+                                <button type="submit" class="btn btn-cine"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Campos del formulario -->
+        <div th:fragment="campos">
+            <div class="mb-3">
+                <label class="form-label">[[#{campo.pelicula}]]</label>
+                <select class="form-select" name="pelicula.id" required="required">
+                    <option th:each="p : ${peliculas}" th:value="${p.id}"
+                            th:selected="${funcion.pelicula != null and funcion.pelicula.id == p.id}">[[${p.titulo}]]</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">[[#{campo.sala}]]</label>
+                <input type="text" class="form-control" th:field="*{sala}" required="required" maxlength="50"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">[[#{campo.fechaHora}]]</label>
+                <input type="datetime-local" class="form-control" th:field="*{fechaHora}" required="required"/>
+            </div>
+            <div class="row">
+                <div class="col mb-3">
+                    <label class="form-label">[[#{campo.precio}]]</label>
+                    <input type="number" class="form-control" th:field="*{precio}" required="required" min="0" step="0.01"/>
+                </div>
+                <div class="col mb-3">
+                    <label class="form-label">[[#{campo.capacidad}]]</label>
+                    <input type="number" class="form-control" th:field="*{capacidad}" required="required" min="1"/>
+                </div>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" th:field="*{activa}"/>
+                <label class="form-check-label" th:for="${#ids.prev('activa')}">[[#{campo.activa}]]</label>
+            </div>
+        </div>
+
+        <!-- 3. Listado -->
+        <section th:fragment="listado">
+            <div class="container my-4">
+                <div class="row g-4">
+                    <div class="col-lg-10">
+                        <div class="card">
+                            <div class="card-body table-responsive">
+                                <p th:if="${funciones.empty}" class="text-center m-3">[[#{lista.vacia}]]</p>
+                                <table th:unless="${funciones.empty}" class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th><th>[[#{campo.pelicula}]]</th><th>[[#{campo.sala}]]</th><th>[[#{campo.fechaHora}]]</th>
+                                            <th class="text-end">[[#{campo.precio}]]</th><th class="text-center">[[#{campo.capacidad}]]</th>
+                                            <th>[[#{campo.estado}]]</th><th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="f : ${funciones}">
+                                            <td>[[${f.id}]]</td>
+                                            <td>[[${f.pelicula.titulo}]]</td>
+                                            <td>[[${f.sala}]]</td>
+                                            <td>[[${#temporals.format(f.fechaHora, 'dd/MM/yyyy HH:mm')}]]</td>
+                                            <td class="text-end" th:text="'₡' + ${#numbers.formatDecimal(f.precio, 1, 'COMMA', 2, 'POINT')}"></td>
+                                            <td class="text-center">[[${f.capacidad}]]</td>
+                                            <td><span th:replace="~{general/fragmentos :: activo(${f.activa})}"></span></td>
+                                            <td class="text-end text-nowrap">
+                                                <a th:href="@{/admin/funcion/modificar/{id}(id=${f.id})}" class="btn btn-sm btn-outline-light">
+                                                    <i class="fa-solid fa-pen"></i> [[#{accion.consultarEditar}]]</a>
+                                                <form th:if="${f.activa}" th:action="@{/admin/funcion/desactivar}" method="post" class="d-inline"
+                                                      th:data-confirmar="#{accion.confirmarDesactivar}" onsubmit="return confirm(this.dataset.confirmar);">
+                                                    <input type="hidden" name="id" th:value="${f.id}"/>
+                                                    <button type="submit" class="btn btn-sm btn-cine"><i class="fa-solid fa-power-off"></i> [[#{accion.desactivar}]]</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-2">
+                        <div class="card tarjeta-numero p-3 text-center">
+                            <h6>[[#{lista.total}]]</h6>
+                            <h2 class="text-dorado"><i class="fa-solid fa-calendar-days"></i> [[${totalFunciones}]]</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Consultar / editar -->
+        <section th:fragment="editar">
+            <div class="container my-4">
+                <div class="row justify-content-center g-4">
+                    <div class="col-md-7">
+                        <form th:action="@{/admin/funcion/guardar}" th:object="${funcion}" method="post" class="card was-validated">
+                            <input type="hidden" th:field="*{id}"/>
+                            <div class="card-body">
+                                <div th:replace="~{funcion/fragmentos :: campos}"></div>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between">
+                                <a th:href="@{/admin/funcion/listado}" class="btn btn-outline-light"><i class="fa-solid fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                                <button type="submit" class="btn btn-cine"><i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card tarjeta-numero p-3 mb-3">
+                            <h6>[[#{funcion.vendidas}]]</h6>
+                            <h2 class="text-dorado">[[${vendidas}]]</h2>
+                        </div>
+                        <div class="card tarjeta-numero p-3">
+                            <h6>[[#{cartelera.disponibles}]]</h6>
+                            <h2 class="text-dorado">[[${funcion.capacidad - vendidas}]]</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Reservas de la función (historial) -->
+        <section th:fragment="reservas">
+            <div class="container my-4">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0">[[#{funcion.reservas}]]</h5></div>
+                    <div class="card-body table-responsive">
+                        <p th:if="${reservas.empty}" class="text-center m-3">[[#{lista.vacia}]]</p>
+                        <table th:unless="${reservas.empty}" class="table table-sm align-middle">
+                            <thead>
+                                <tr><th>#</th><th>[[#{campo.nombre}]]</th><th>[[#{campo.email}]]</th>
+                                    <th class="text-center">[[#{campo.cantidad}]]</th><th>[[#{campo.estado}]]</th><th>[[#{reserva.fechaCreacion}]]</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="r : ${reservas}">
+                                    <td>[[${r.id}]]</td>
+                                    <td>[[${r.usuario.nombre}]]</td>
+                                    <td>[[${r.usuario.email}]]</td>
+                                    <td class="text-center">[[${r.cantidad}]]</td>
+                                    <td><span th:replace="~{general/fragmentos :: estado(${r})}"></span></td>
+                                    <td>[[${#temporals.format(r.fechaCreacion, 'dd/MM/yyyy HH:mm')}]]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </body>
+</html>

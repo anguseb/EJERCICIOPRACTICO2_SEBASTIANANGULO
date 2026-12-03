@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+                    <div class="card">
+                        <div class="card-header text-center">
+                            <h2 class="text-dorado mb-0"><i class="fa-solid fa-user-lock"></i> [[#{login.titulo}]]</h2>
+                        </div>
+                        <div class="card-body p-4">
+                            <form method="post" th:action="@{/login}">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">[[#{campo.email}]]</label>
+                                    <input class="form-control" id="email" type="email" name="email" required="required" autofocus="autofocus"/>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">[[#{campo.password}]]</label>
+                                    <input class="form-control" id="password" type="password" name="password" required="required"/>
+                                </div>
+                                <div class="d-grid">
+                                    <button class="btn btn-cine" type="submit"><i class="fa-solid fa-right-to-bracket"></i> [[#{menu.login}]]</button>
+                                </div>
+                            </form>
+                            <p class="text-center mt-3 mb-0">
+                                [[#{login.sinCuenta}]] <a th:href="@{/registro/nuevo}" class="text-dorado">[[#{menu.registro}]]</a>
+                            </p>
+                        </div>
+                    </div>
+                    <div th:if="${param.error != null}" class="alert alert-danger mt-3 text-center">[[#{login.error}]]</div>
+                    <div th:if="${param.logout != null}" class="alert alert-secondary mt-3 text-center">[[#{login.salida}]]</div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

@@ -19,7 +19,6 @@ public class ProjectConfig implements WebMvcConfigurer {
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addViewController("/login").setViewName("login");
-        registry.addViewController("/acceso_denegado").setViewName("acceso_denegado");
     }
 
     // Idioma guardado en la sesión; por defecto español

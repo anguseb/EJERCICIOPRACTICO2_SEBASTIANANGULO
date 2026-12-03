@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <!-- Fragmento 1: head común (Bootstrap, iconos, fuente Poppins y estilos) -->
+    <head th:fragment="head">
+        <title>Cine Luciérnaga</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+        <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+        <link th:href="@{/webjars/font-awesome/css/all.css}" rel="stylesheet"/>
+        <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+        <link th:href="@{/css/estilos.css}" rel="stylesheet"/>
+    </head>
+    <body>
+        <!-- Fragmento 2: encabezado con el menú -->
+        <header th:fragment="header">
+            <nav class="navbar navbar-expand-lg navbar-cine">
+                <div class="container">
+                    <a th:href="@{/}" class="navbar-brand"><i class="fa-solid fa-film"></i> [[#{aplicacion.titulo}]]</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="menu">
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item"><a class="nav-link" th:href="@{/}">[[#{menu.inicio}]]</a></li>
+                            <li class="nav-item"><a class="nav-link" th:href="@{/cartelera}">[[#{menu.cartelera}]]</a></li>
+                            <li class="nav-item"><a class="nav-link" th:href="@{/contacto}">[[#{menu.contacto}]]</a></li>
+                            <li class="nav-item" sec:authorize="hasRole('USUARIO')">
+                                <a class="nav-link" th:href="@{/reserva/listado}">[[#{menu.misReservas}]]</a>
+                            </li>
+                            <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">[[#{menu.admin}]]</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" th:href="@{/admin}">[[#{menu.panel}]]</a></li>
+                                    <li><a class="dropdown-item" th:href="@{/admin/pelicula/listado}">[[#{menu.peliculas}]]</a></li>
+                                    <li><a class="dropdown-item" th:href="@{/admin/funcion/listado}">[[#{menu.funciones}]]</a></li>
+                                    <li><a class="dropdown-item" th:href="@{/admin/usuario/listado}">[[#{menu.usuarios}]]</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                        <ul class="navbar-nav align-items-lg-center">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                    <i class="fa-solid fa-language"></i> [[#{menu.idioma}]]</a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="?lang=es">Español</a></li>
+                                    <li><a class="dropdown-item" href="?lang=en">English</a></li>
+                                    <li><a class="dropdown-item" href="?lang=fr">Français</a></li>
+                                    <li><a class="dropdown-item" href="?lang=pt">Português</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item" sec:authorize="!isAuthenticated()">
+                                <a class="nav-link" th:href="@{/registro/nuevo}"><i class="fa-solid fa-user-plus"></i> [[#{menu.registro}]]</a>
+                            </li>
+                            <li class="nav-item" sec:authorize="!isAuthenticated()">
+                                <a class="btn btn-dorado btn-sm ms-lg-2" th:href="@{/login}"><i class="fa-solid fa-right-to-bracket"></i> [[#{menu.login}]]</a>
+                            </li>
+                            <li class="nav-item" sec:authorize="isAuthenticated()">
+                                <span class="nav-link"><i class="fa-solid fa-user"></i> <span sec:authentication="name"></span></span>
+                            </li>
+                            <li class="nav-item" sec:authorize="isAuthenticated()">
+                                <form method="post" th:action="@{/logout}">
+                                    <button class="btn btn-outline-light btn-sm ms-lg-2" type="submit">
+                                        <i class="fa-solid fa-right-from-bracket"></i> [[#{menu.logout}]]</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Fragmento 3: pie de página -->
+        <footer th:fragment="footer" class="footer-cine py-3 mt-5">
+            <div class="container text-center">
+                <i class="fa-solid fa-ticket"></i> [[#{aplicacion.titulo}]] &copy; 2026 · [[#{plantilla.derechos}]]
+            </div>
+        </footer>
+
+        <!-- Fragmento 4: mensajes al usuario (error y todoOk traen la llave del mensaje) -->
+        <section th:fragment="mostrarToast">
+            <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+                <div th:if="${error}" class="toast show" role="alert">
+                    <div class="toast-header text-white bg-danger">
+                        <i class="fa-solid fa-circle-exclamation me-2"></i>
+                        <strong class="me-auto">[[#{mensaje.error}]]</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">[[#{${error}}]]</div>
+                </div>
+                <div th:if="${todoOk}" class="toast show" role="status">
+                    <div class="toast-header text-dark" style="background-color: var(--cine-dorado);">
+                        <i class="fa-solid fa-circle-check me-2"></i>
+                        <strong class="me-auto">[[#{mensaje.atencion}]]</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="toast-body">[[#{${todoOk}}]]</div>
+                </div>
+            </div>
+        </section>
+        <!-- Fragmento 5: etiqueta con el estado de una reserva -->
+        <span th:fragment="estado(r)" th:class="${r.estado.name() == 'CONFIRMADA'} ? 'badge text-bg-success' : 'badge text-bg-secondary'"
+              th:text="#{${'estado.' + r.estado}}"></span>
+        <!-- Fragmento 6: etiqueta activo / inactivo -->
+        <span th:fragment="activo(valor)" th:class="${valor} ? 'badge text-bg-success' : 'badge text-bg-secondary'"
+              th:text="${valor} ? #{estado.activo} : #{estado.inactivo}"></span>
+    </body>
+</html>

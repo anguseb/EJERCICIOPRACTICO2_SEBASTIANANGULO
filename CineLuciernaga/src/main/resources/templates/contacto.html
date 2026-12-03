@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main>
+            <section class="marquesina py-4">
+                <div class="container">
+                    <h1><i class="fa-solid fa-envelope text-dorado"></i> [[#{contacto.titulo}]]</h1>
+                </div>
+            </section>
+            <div class="container my-4">
+                <div class="row justify-content-center">
+                    <div class="col-md-7">
+                        <!-- Confirmación en pantalla -->
+                        <div th:if="${enviado}" class="alert alert-success">
+                            <i class="fa-solid fa-circle-check"></i> [[#{contacto.confirmacion(${nombreContacto})}]]
+                        </div>
+                        <div class="card">
+                            <div class="card-body p-4">
+                                <p>[[#{contacto.texto}]]</p>
+                                <form th:action="@{/contacto}" th:object="${contacto}" method="post">
+                                    <div class="mb-3">
+                                        <label class="form-label" for="nombre">[[#{campo.nombre}]]</label>
+                                        <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid"
+                                               required="required" maxlength="100"/>
+                                        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="email">[[#{campo.email}]]</label>
+                                        <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid" required="required"/>
+                                        <div class="invalid-feedback" th:errors="*{email}"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" for="mensaje">[[#{campo.mensaje}]]</label>
+                                        <textarea class="form-control" rows="5" th:field="*{mensaje}" th:errorclass="is-invalid"
+                                                  required="required" minlength="10" maxlength="1000"></textarea>
+                                        <div class="invalid-feedback" th:errors="*{mensaje}"></div>
+                                    </div>
+                                    <button type="submit" class="btn btn-cine"><i class="fa-solid fa-paper-plane"></i> [[#{accion.enviar}]]</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

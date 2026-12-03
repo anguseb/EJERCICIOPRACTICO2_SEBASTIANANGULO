@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main>
+            <section class="marquesina py-4">
+                <div class="container">
+                    <h1><i class="fa-solid fa-film text-dorado"></i> [[#{cartelera.titulo}]]</h1>
+                </div>
+            </section>
+            <div class="container my-4">
+                <!-- Filtros: rango de fechas, género y parte del título -->
+                <form th:action="@{/cartelera}" method="get" class="card p-3 mb-4">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label" for="desde">[[#{filtro.desde}]]</label>
+                            <input type="date" class="form-control" id="desde" name="desde" th:value="${desde}"/>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="hasta">[[#{filtro.hasta}]]</label>
+                            <input type="date" class="form-control" id="hasta" name="hasta" th:value="${hasta}"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="genero">[[#{campo.genero}]]</label>
+                            <select class="form-select" id="genero" name="genero">
+                                <option value="">[[#{filtro.todos}]]</option>
+                                <option th:each="g : ${generos}" th:value="${g}" th:selected="${g == genero}">[[${g}]]</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="titulo">[[#{campo.titulo}]]</label>
+                            <input type="text" class="form-control" id="titulo" name="titulo" th:value="${titulo}"
+                                   th:placeholder="#{filtro.buscarTitulo}"/>
+                        </div>
+                        <div class="col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-dorado flex-fill"><i class="fa-solid fa-magnifying-glass"></i> [[#{accion.filtrar}]]</button>
+                            <a th:href="@{/cartelera}" class="btn btn-outline-light" th:title="#{accion.limpiar}"><i class="fa-solid fa-eraser"></i></a>
+                        </div>
+                    </div>
+                </form>
+
+                <div th:if="${funciones.empty}" class="text-center p-5">
+                    <i class="fa-solid fa-couch fa-2x text-dorado"></i>
+                    <p class="mt-2">[[#{cartelera.vacia}]]</p>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    <div class="col" th:each="f : ${funciones}">
+                        <div class="card card-funcion h-100">
+                            <div class="card-body">
+                                <span class="badge text-bg-danger mb-2">[[${f.pelicula.genero}]]</span>
+                                <h4 class="card-title text-dorado">[[${f.pelicula.titulo}]]</h4>
+                                <p class="small">[[${f.pelicula.sinopsis}]]</p>
+                                <ul class="list-unstyled small mb-0">
+                                    <li><i class="fa-regular fa-calendar"></i> [[${#temporals.format(f.fechaHora, 'dd/MM/yyyy HH:mm')}]]</li>
+                                    <li><i class="fa-solid fa-door-open"></i> [[${f.sala}]] · <i class="fa-regular fa-clock"></i> [[${f.pelicula.duracionMin}]] min</li>
+                                    <li><i class="fa-solid fa-money-bill"></i> <span th:text="'₡' + ${#numbers.formatDecimal(f.precio, 1, 'COMMA', 2, 'POINT')}"></span></li>
+                                    <li><i class="fa-solid fa-chair"></i> [[#{cartelera.disponibles}]]: <strong>[[${disponibles[f.id]}]]</strong></li>
+                                </ul>
+                            </div>
+                            <div class="card-footer">
+                                <span th:if="${disponibles[f.id] <= 0}" class="badge text-bg-secondary">[[#{cartelera.agotada}]]</span>
+                                <!-- Reservar: solo el rol USUARIO -->
+                                <form th:if="${disponibles[f.id] > 0}" sec:authorize="hasRole('USUARIO')"
+                                      th:action="@{/reserva/reservar}" method="post" class="d-flex gap-2">
+                                    <input type="hidden" name="funcionId" th:value="${f.id}"/>
+                                    <input type="number" name="cantidad" class="form-control" value="1" min="1"
+                                           th:max="${disponibles[f.id]}" required="required" style="max-width: 6rem;"/>
+                                    <button type="submit" class="btn btn-cine flex-fill"><i class="fa-solid fa-ticket"></i> [[#{accion.reservar}]]</button>
+                                </form>
+                                <a th:if="${disponibles[f.id] > 0}" sec:authorize="!isAuthenticated()"
+                                   th:href="@{/login}" class="btn btn-outline-light w-100">[[#{cartelera.loginParaReservar}]]</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

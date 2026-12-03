@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main>
+            <section class="marquesina py-4">
+                <div class="container">
+                    <h1><i class="fa-solid fa-ticket text-dorado"></i> [[#{menu.misReservas}]]</h1>
+                </div>
+            </section>
+            <div class="container my-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div th:if="${reservas.empty}" class="text-center p-4">
+                            <p>[[#{reserva.vacia}]]</p>
+                            <a th:href="@{/cartelera}" class="btn btn-dorado">[[#{inicio.verCartelera}]]</a>
+                        </div>
+                        <div class="table-responsive" th:unless="${reservas.empty}">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>[[#{campo.pelicula}]]</th>
+                                        <th>[[#{campo.fechaHora}]]</th>
+                                        <th>[[#{campo.sala}]]</th>
+                                        <th class="text-center">[[#{campo.cantidad}]]</th>
+                                        <th class="text-end">[[#{campo.total}]]</th>
+                                        <th>[[#{campo.estado}]]</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="r : ${reservas}">
+                                        <td>[[${r.id}]]</td>
+                                        <td>[[${r.funcion.pelicula.titulo}]]</td>
+                                        <td>[[${#temporals.format(r.funcion.fechaHora, 'dd/MM/yyyy HH:mm')}]]</td>
+                                        <td>[[${r.funcion.sala}]]</td>
+                                        <td class="text-center">[[${r.cantidad}]]</td>
+                                        <td class="text-end" th:text="'₡' + ${#numbers.formatDecimal(r.total, 1, 'COMMA', 2, 'POINT')}"></td>
+                                        <td><span th:replace="~{general/fragmentos :: estado(${r})}"></span></td>
+                                        <td class="text-end">
+                                            <a th:href="@{/reserva/ver/{id}(id=${r.id})}" class="btn btn-sm btn-outline-light">
+                                                <i class="fa-solid fa-eye"></i> [[#{accion.ver}]]</a>
+                                            <form th:if="${r.cancelable}" th:action="@{/reserva/cancelar}" method="post" class="d-inline"
+                                                  th:data-confirmar="#{reserva.confirmarCancelar}" onsubmit="return confirm(this.dataset.confirmar);">
+                                                <input type="hidden" name="id" th:value="${r.id}"/>
+                                                <button type="submit" class="btn btn-sm btn-cine"><i class="fa-solid fa-xmark"></i> [[#{accion.cancelar}]]</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>
+

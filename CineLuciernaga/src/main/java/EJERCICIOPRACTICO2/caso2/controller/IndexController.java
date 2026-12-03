@@ -8,6 +8,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 public class IndexController {
@@ -15,6 +16,12 @@ public class IndexController {
     @GetMapping({"/", "/index"})
     public String inicio() {
         return "index";
+    }
+
+    // Acepta GET y POST: si se niega un POST (p. ej. cancelar una reserva ajena) también llega aquí
+    @RequestMapping("/acceso_denegado")
+    public String accesoDenegado() {
+        return "acceso_denegado";
     }
 
     @GetMapping("/contacto")

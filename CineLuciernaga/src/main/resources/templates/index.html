@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main>
+            <section class="marquesina py-5 text-center">
+                <div class="container">
+                    <h1 class="display-5"><i class="fa-solid fa-clapperboard text-dorado"></i> [[#{inicio.titulo}]]</h1>
+                    <p class="lead mb-4">[[#{inicio.subtitulo}]]</p>
+                    <a th:href="@{/cartelera}" class="btn btn-dorado btn-lg"><i class="fa-solid fa-ticket"></i> [[#{inicio.verCartelera}]]</a>
+                </div>
+            </section>
+            <section class="container my-5">
+                <h2 class="text-center text-dorado mb-4"><i class="fa-solid fa-video"></i> [[#{inicio.trailer}]]</h2>
+                <div class="row justify-content-center">
+                    <div class="col-lg-9">
+                        <!-- Tráiler: Star Wars: Starfighter (canal oficial de Star Wars) con subtítulos en inglés.
+                             cc_load_policy=1 deja los subtítulos siempre activos; cc_lang_pref=en los pone en inglés.
+                             Se puede cambiar por otro enlace de YouTube "embed". -->
+                        <div class="ratio ratio-16x9 trailer">
+                            <iframe src="https://www.youtube.com/embed/-2--8j4JRcI?cc_load_policy=1&amp;cc_lang_pref=en"
+                                    title="Star Wars: Starfighter - Tráiler" allowfullscreen="allowfullscreen"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

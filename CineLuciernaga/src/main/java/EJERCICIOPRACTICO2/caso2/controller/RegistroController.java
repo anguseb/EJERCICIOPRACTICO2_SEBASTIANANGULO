@@ -32,6 +32,7 @@ public class RegistroController {
     public String guardar(@Valid @ModelAttribute Usuario usuario, BindingResult bindingResult,
             Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
+            usuario.setPassword("");
             return "registro/nuevo";
         }
         try {

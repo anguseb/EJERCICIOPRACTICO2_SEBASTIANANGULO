@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main>
+            <section class="marquesina py-4">
+                <div class="container">
+                    <h1><i class="fa-solid fa-gauge text-dorado"></i> [[#{menu.panel}]]</h1>
+                </div>
+            </section>
+            <div class="container my-4">
+                <div class="row g-4">
+                    <div class="col-md-3">
+                        <a th:href="@{/admin/pelicula/listado}" class="text-decoration-none">
+                            <div class="card tarjeta-numero card-funcion p-3">
+                                <h6>[[#{menu.peliculas}]]</h6>
+                                <h2 class="text-dorado"><i class="fa-solid fa-film"></i> [[${totalPeliculas}]]</h2>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a th:href="@{/admin/funcion/listado}" class="text-decoration-none">
+                            <div class="card tarjeta-numero card-funcion p-3">
+                                <h6>[[#{menu.funciones}]]</h6>
+                                <h2 class="text-dorado"><i class="fa-solid fa-calendar-days"></i> [[${totalFunciones}]]</h2>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a th:href="@{/admin/usuario/listado}" class="text-decoration-none">
+                            <div class="card tarjeta-numero card-funcion p-3">
+                                <h6>[[#{menu.usuarios}]]</h6>
+                                <h2 class="text-dorado"><i class="fa-solid fa-users"></i> [[${totalUsuarios}]]</h2>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card tarjeta-numero p-3">
+                            <h6>[[#{panel.reservasConfirmadas}]]</h6>
+                            <h2 class="text-dorado"><i class="fa-solid fa-ticket"></i> [[${totalReservas}]]</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

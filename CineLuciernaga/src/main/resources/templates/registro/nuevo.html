@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header text-center">
+                            <h2 class="text-dorado mb-0"><i class="fa-solid fa-user-plus"></i> [[#{registro.titulo}]]</h2>
+                        </div>
+                        <div class="card-body p-4">
+                            <form th:action="@{/registro/guardar}" th:object="${usuario}" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label" for="nombre">[[#{campo.nombre}]]</label>
+                                    <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid"
+                                           required="required" maxlength="150"/>
+                                    <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="email">[[#{campo.email}]]</label>
+                                    <input type="email" class="form-control" th:field="*{email}" th:errorclass="is-invalid"
+                                           required="required" maxlength="200"/>
+                                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label" for="password">[[#{campo.password}]]</label>
+                                    <input type="password" class="form-control" th:field="*{password}" required="required" minlength="6"/>
+                                    <div class="form-text">[[#{registro.ayudaClave}]]</div>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-cine"><i class="fa-solid fa-check"></i> [[#{accion.registrar}]]</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>

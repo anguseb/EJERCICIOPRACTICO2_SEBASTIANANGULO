@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" data-bs-theme="dark">
+    <head th:replace="~{general/fragmentos :: head}"/>
+    <body>
+        <header th:replace="~{general/fragmentos :: header}"/>
+        <main>
+            <section class="marquesina py-4">
+                <div class="container">
+                    <h1><i class="fa-solid fa-film text-dorado"></i> [[#{menu.peliculas}]]</h1>
+                </div>
+            </section>
+            <section th:replace="~{pelicula/fragmentos :: agregar}"/>
+            <section th:replace="~{pelicula/fragmentos :: listado}"/>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"/>
+        <footer th:replace="~{general/fragmentos :: footer}"/>
+    </body>
+</html>
